@@ -51,7 +51,6 @@ strix_runs/
 release/
 .agents/
 .taste-skill/
-db.sql.generated
 
 # Local archives and editor files
 **/*.zip

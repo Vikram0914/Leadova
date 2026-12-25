@@ -62,9 +62,7 @@ flowchart LR
 | `deploy/` | Example queue service and Apache security/preview includes for the current cPanel deployment. |
 | `scripts/` | Release packaging and manifest generation. |
 
-MySQL stores durable records and database sessions. Redis handles queues and cache. Laravel owns authorization, validation, provider calls, budgets, and scoring. Next.js owns the UI; only `NEXT_PUBLIC_API_ORIGIN` belongs in the browser build. See the [API contract](backend/docs/api/openapi.yaml) and [contract conventions](backend/docs/api/CONTRACT.md). Root [`db.sql`](db.sql) is a schema-only snapshot generated from a disposable MySQL 8.4 database after applying every migration; **Laravel migrations are the schema source of truth**. Check for drift with `python scripts/update_db_sql.py --check`. Run `php artisan migrate` for setup and deployment.
-
-To refresh the snapshot, migrate a **new disposable MySQL 8.4 database**, export its schema with `mysqldump --no-data --no-tablespaces --skip-add-drop-table --skip-comments --skip-dump-date --set-gtid-purged=OFF -u USER -p DATABASE > db.sql.generated`, then run `python scripts/update_db_sql.py --dump db.sql.generated` from the repository root. Remove the temporary dump afterward. The old hand-written query catalog was removed because Laravel code now owns application queries.
+MySQL stores durable records and database sessions. Redis handles queues and cache. Laravel owns authorization, validation, provider calls, budgets, and scoring. Next.js owns the UI; only `NEXT_PUBLIC_API_ORIGIN` belongs in the browser build. See the [API contract](backend/docs/api/openapi.yaml) and [contract conventions](backend/docs/api/CONTRACT.md). Root `db.sql` is a reference catalog; **Laravel migrations are the schema source of truth**.
 
 ## Integrations and evidence boundaries
 
