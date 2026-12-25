@@ -1,5 +1,11 @@
 # Leadova
 
+<p align="center">
+  <img src="frontend/public/leadova-mark.png" alt="Leadova logo" width="112" />
+</p>
+
+<p align="center"><strong>Evidence-backed lead discovery and human-led sales management.</strong></p>
+
 Leadova is a private lead research and sales workspace for finding businesses, checking what can be verified about their digital presence, and managing a human-led sales process. It combines a Next.js frontend with a Laravel API, MySQL records, and Redis jobs. It is intended for one shared workspace with **Admin** and **Staff** roles. There is no public registration and no production demo dataset.
 
 Leadova does **not** claim that a discovered business wants to buy a service. It separates a discovered business, an evidence-backed service opportunity, a contactable prospect, and a staff-qualified sales lead. Advertising activity remains *unable to verify* unless an approved source supports a specific finding.
@@ -28,7 +34,25 @@ Leadova does **not** claim that a discovered business wants to buy a service. It
 
 The frontend reads persistent Laravel APIs. Clearing browser storage does not erase business data. An empty database shows actionable empty states. Scores rank documented service gaps; they are not conversion probabilities.
 
+## Interface preview
+
+These captures show the login and discovery flows with local example content. Live records and provider availability depend on the configured workspace.
+
+| Sign in | Discover leads |
+| --- | --- |
+| <img src="docs/assets/login.png" alt="Leadova sign-in screen" width="560" /> | <img src="docs/assets/discovery.png" alt="Leadova discovery search screen" width="560" /> |
+
 ## Architecture
+
+```mermaid
+flowchart LR
+    UI[Next.js frontend] -->|Session and typed API requests| API[Laravel API]
+    API --> DB[(MySQL records)]
+    API --> Q[(Redis queues and cache)]
+    Q --> Jobs[Discovery and audit workers]
+    Jobs --> Providers[Approved providers and public sites]
+    Jobs --> DB
+```
 
 | Directory | Role |
 | --- | --- |
