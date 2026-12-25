@@ -1,0 +1,38 @@
+# Leadova Agent Guide
+
+## Project
+
+Leadova is a shared business intelligence and lead generation workspace for a digital marketing team. It helps the team discover businesses, assess public digital signals, identify evidence-backed service opportunities, and manage prospects through a CRM.
+
+## Current phase
+
+The frontend prototype in `FRONTEND_ROADMAP.md` is complete. Backend Phase 1 has passed its local exit gate; Phase 0 has a remaining full-contract item in `BACKEND_ROADMAP.md`. Keep the existing frontend working while implementing Laravel, MySQL, Redis, and API integration. Do not describe a planned API route or schema as verified until it has been implemented and tested. Keep production outreach disabled until separately approved.
+
+## Frontend stack
+
+- Next.js App Router, React, TypeScript, Tailwind CSS, and shadcn/ui.
+- Inter typography, Lucide React icons, primary `#123C43`, accent `#167D8D`.
+- TanStack Query and Table, React Hook Form, Zod, and Recharts where appropriate.
+- Use Zustand only when shared client state is needed.
+
+## Product rules
+
+- Keep one canonical business record with multiple service-specific opportunities.
+- Preserve evidence, source, confidence, and verification date for findings and recommendations.
+- Treat numeric scores as deterministic, explainable values; AI summaries are advisory.
+- Distinguish observed, not found in this check, and unable to verify for advertising signals.
+- Keep outreach drafts editable and subject to human review.
+- Treat role-based frontend visibility as a preview; production permissions require backend enforcement.
+
+## Implementation approach
+
+- Keep domain types and mock data centralized behind typed service functions.
+- Build reusable components and keep business logic out of page files.
+- Make visible controls work, including navigation, search, filters, sorting, pagination, form validation, and mock state changes.
+- Include loading, empty, error, confirmation, and accessibility states.
+- Support desktop, tablet, and mobile layouts.
+- Update roadmap checkboxes only when the corresponding work is complete and verified.
+
+## Source of truth
+
+The revised project blueprint PDF defines product intent. `FRONTEND_ROADMAP.md` tracks the frontend prototype; `BACKEND_ROADMAP.md` tracks backend and full-site implementation. If either conflicts with the user's current request, follow the current request and clarify material ambiguity.

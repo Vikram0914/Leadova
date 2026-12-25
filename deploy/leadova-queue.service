@@ -1,0 +1,18 @@
+[Unit]
+Description=Leadova Laravel discovery and audit queue worker
+After=network.target
+
+[Service]
+Type=simple
+User=golora1
+Group=golora1
+WorkingDirectory=/home/golora1/public_html/leadova.golora.in/backend
+Environment=APP_ENV=production
+ExecStart=/usr/local/bin/php artisan queue:work redis --queue=default,audits --sleep=2 --tries=3 --timeout=90 --memory=256 --no-interaction
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

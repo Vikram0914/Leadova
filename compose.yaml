@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: leadova
+      MYSQL_USER: leadova
+      MYSQL_PASSWORD: leadova_local_only
+      MYSQL_ROOT_PASSWORD: leadova_root_local_only
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - leadova_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u leadova -pleadova_local_only --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7.4
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - leadova_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  leadova_mysql:
+  leadova_redis:

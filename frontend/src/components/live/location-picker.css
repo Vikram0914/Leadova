@@ -1,0 +1,24 @@
+.location-picker{position:relative;min-width:0;font-family:var(--font-jakarta),"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+.discovery-form-stack>.discovery-card:first-child{position:relative;z-index:2}
+.location-picker-input{position:relative}
+.location-picker-input input{width:100%;height:48px;padding:0 40px 0 15px!important;border:1.5px solid transparent;border-radius:12px;background:#edf1ef;outline:0;appearance:none;transition:background .15s,border-color .15s;color:#10302c;font:inherit;font-size:14.5px}
+.location-picker-input input::placeholder{color:#7d908a}
+.location-picker-input input:focus{background:#fff;border-color:#0f3b36;box-shadow:none}
+.location-picker.picked input{background:#e6f4ed}.location-picker.picked input:focus{background:#fff}
+.location-picker-input input:focus-visible,.location-picker-clear:focus-visible{outline:2px solid #0f3b36;outline-offset:2px}
+.location-picker-trailing{position:absolute;right:14px;top:15px;color:#62766f;pointer-events:none}
+.location-picker-clear{position:absolute;right:7px;top:8px;width:32px;height:32px;border:0;border-radius:9px;background:none;color:#62766f;cursor:pointer;display:none;place-items:center}
+.location-picker.has .location-picker-clear{display:grid}
+.location-picker-clear:hover{background:rgba(16,48,44,.08)}
+.location-picker-panel{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 6px);min-width:240px;margin:0;padding:6px;list-style:none;max-height:330px;overflow:auto;background:#fff;border:1px solid #e1e8e5;border-radius:16px;box-shadow:0 14px 36px rgba(16,48,44,.18);display:none}
+.location-picker-panel.open{display:block}
+.location-picker-option{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:11px;cursor:pointer;color:#10302c}
+.location-picker-option[aria-selected=true]{background:#edf1ef}
+.location-picker-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf1ef;color:#62766f;transition:background .12s,color .12s}
+.location-picker-option[aria-selected=true] .location-picker-icon{background:#b9ecd9;color:#0f3b36}
+.location-picker-option-text{min-width:0}
+.location-picker-main,.location-picker-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.location-picker-main{font-size:14px;font-weight:500}.location-picker-main b{font-weight:700}
+.location-picker-sub{font-size:12.5px;color:#62766f}
+.location-picker-message{display:flex;align-items:center;gap:8px;padding:12px;color:#62766f;font-size:13px;cursor:default}
+.location-picker-message.error{color:#b3382c}

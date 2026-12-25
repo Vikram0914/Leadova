@@ -1,0 +1,4889 @@
+openapi: 3.1.0
+info:
+  title: Leadova API
+  version: 0.2.0
+  description: Implemented Leadova Laravel API routes. Session cookie authentication; Admin-only operations are marked by
+    security and x-required-role.
+servers:
+- url: http://localhost:8000/api/v1
+paths:
+  /activities:
+    get:
+      tags:
+      - Activities
+      operationId: getactivities
+      summary: GET /activities
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Activity'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: business_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: opportunity_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: user_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: kind
+        in: query
+        schema:
+          type: string
+    post:
+      tags:
+      - Activities
+      operationId: postactivities
+      summary: POST /activities
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityInput'
+  /admin/audit-logs:
+    get:
+      tags:
+      - Admin
+      operationId: getadminauditlogs
+      summary: GET /admin/audit-logs
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminAudit'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: actor_user_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: action
+        in: query
+        schema:
+          type: string
+  /audits:
+    get:
+      tags:
+      - Audits
+      operationId: getaudits
+      summary: GET /audits
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Audit'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: business_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: service
+        in: query
+        schema:
+          type: string
+          enum:
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - queued
+          - running
+          - complete
+          - partial
+          - failed
+  /audits/{id}:
+    get:
+      tags:
+      - Audits
+      operationId: getauditsid
+      summary: GET /audits/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Audit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /audits/{id}/rerun:
+    post:
+      tags:
+      - Audits
+      operationId: postauditsidrerun
+      summary: POST /audits/{id}/rerun
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      summary: Request password reset without account disclosure
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailInput'
+      security: []
+  /auth/login:
+    post:
+      operationId: login
+      summary: Sign in with a team account
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      security: []
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Sign out and invalidate session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Current authenticated team member
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      summary: Reset password using a valid token
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordInput'
+      security: []
+  /automation/executions:
+    get:
+      tags:
+      - Automation
+      operationId: getautomationexecutions
+      summary: GET /automation/executions
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AutomationExecution'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: rule_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - queued
+          - running
+          - success
+          - error
+  /automation/executions/{id}/retry:
+    post:
+      tags:
+      - Automation
+      operationId: postautomationexecutionsidretry
+      summary: POST /automation/executions/{id}/retry
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /automation/rules:
+    get:
+      tags:
+      - Automation
+      operationId: getautomationrules
+      summary: GET /automation/rules
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AutomationRule'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    post:
+      tags:
+      - Automation
+      operationId: postautomationrules
+      summary: POST /automation/rules
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutomationRuleInput'
+  /automation/rules/{id}:
+    get:
+      tags:
+      - Automation
+      operationId: getautomationrulesid
+      summary: GET /automation/rules/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AutomationRule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+    patch:
+      tags:
+      - Automation
+      operationId: patchautomationrulesid
+      summary: PATCH /automation/rules/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutomationRuleInput'
+  /automation/rules/{id}/enabled:
+    patch:
+      tags:
+      - Automation
+      operationId: patchautomationrulesidenabled
+      summary: PATCH /automation/rules/{id}/enabled
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnabledInput'
+  /business-imports:
+    post:
+      tags:
+      - Business Imports
+      operationId: postbusinessimports
+      summary: POST /business-imports
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessImportInput'
+  /businesses:
+    get:
+      operationId: listBusinesses
+      summary: Paginated business directory
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: industry
+        in: query
+        schema:
+          type: string
+      - name: city
+        in: query
+        schema:
+          type: string
+      - name: owner_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - industry
+          - city
+          - created_at
+          - updated_at
+      - name: direction
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: Business page
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Business'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+      - Businesses
+      operationId: postbusinesses
+      summary: POST /businesses
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessInput'
+  /businesses/{businessId}/audits:
+    post:
+      tags:
+      - Businesses
+      operationId: postbusinessesbusinessIdaudits
+      summary: POST /businesses/{businessId}/audits
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: businessId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditInput'
+  /businesses/{id}:
+    get:
+      operationId: getBusiness
+      summary: Canonical business detail
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Business record
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Business'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags:
+      - Businesses
+      operationId: patchbusinessesid
+      summary: PATCH /businesses/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessInput'
+  /businesses/{id}/contacts:
+    post:
+      tags:
+      - Businesses
+      operationId: postbusinessesidcontacts
+      summary: POST /businesses/{id}/contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+  /businesses/{id}/contacts/{contactId}:
+    patch:
+      tags:
+      - Businesses
+      operationId: patchbusinessesidcontactscontactId
+      summary: PATCH /businesses/{id}/contacts/{contactId}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: contactId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /dashboard:
+    get:
+      tags:
+      - Dashboard
+      operationId: getdashboard
+      summary: GET /dashboard
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /discovery/ai/query-preview:
+    get:
+      tags: [Discovery]
+      summary: Preview deterministic location-specific query suggestions without provider or AI spend
+      security:
+      - cookieAuth: []
+      parameters:
+      - in: query
+        name: category
+        required: true
+        schema: {type: string}
+      - in: query
+        name: city
+        required: true
+        schema: {type: string}
+      - in: query
+        name: area
+        schema: {type: string}
+      responses:
+        '200': {description: Bounded query suggestions, not executed}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /discovery/locations/areas:
+    get:
+      tags: [Discovery]
+      operationId: suggestIndianAreas
+      summary: Suggest areas and PIN codes within a selected Indian city
+      security:
+      - cookieAuth: []
+      parameters:
+      - in: query
+        name: q
+        required: true
+        schema: {type: string, minLength: 2, maxLength: 80}
+      - in: query
+        name: state
+        required: true
+        schema: {type: string}
+      - in: query
+        name: city
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: Area suggestions with optional PIN fill
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        main: {type: string}
+                        sub: {type: string}
+                        fill:
+                          type: object
+                          properties:
+                            pin: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /discovery/locations/cities:
+    get:
+      tags: [Discovery]
+      operationId: suggestIndianCities
+      summary: Suggest Indian cities and their states from Geoapify
+      security:
+      - cookieAuth: []
+      parameters:
+      - in: query
+        name: q
+        required: true
+        schema: {type: string, minLength: 2, maxLength: 80}
+      - in: query
+        name: state
+        schema: {type: string}
+      responses:
+        '200':
+          description: City suggestions with state fill
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        main: {type: string}
+                        sub: {type: string}
+                        fill:
+                          type: object
+                          properties:
+                            state: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /discovery/locations/pins:
+    get:
+      tags: [Discovery]
+      operationId: suggestIndianPins
+      summary: Suggest Indian PIN codes and related location fields from Geoapify
+      security:
+      - cookieAuth: []
+      parameters:
+      - in: query
+        name: q
+        required: true
+        schema: {type: string, pattern: '^[0-9]{2,6}$'}
+      - in: query
+        name: state
+        schema: {type: string}
+      - in: query
+        name: city
+        schema: {type: string}
+      responses:
+        '200':
+          description: Postcode suggestions with optional area, city, and state fills
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        main: {type: string}
+                        sub: {type: string}
+                        fill:
+                          type: object
+                          properties:
+                            area: {type: string}
+                            city: {type: string}
+                            state: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /discovery/providers:
+    get:
+      tags:
+      - Discovery
+      operationId: getdiscoveryproviders
+      summary: GET /discovery/providers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DiscoveryProvider'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /discovery/providers/geoapify:
+    patch:
+      tags:
+      - Discovery
+      operationId: patchdiscoveryprovidersgeoapify
+      summary: PATCH /discovery/providers/geoapify
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeoapifySettingsInput'
+  /discovery/runs:
+    get:
+      operationId: listDiscoveryRuns
+      summary: Real discovery history
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: search_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - queued
+          - running
+          - partial
+          - complete
+          - failed
+          - budget_blocked
+      responses:
+        '200':
+          description: Discovery run page
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DiscoveryRun'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /discovery/runs/{id}:
+    get:
+      tags:
+      - Discovery
+      operationId: getdiscoveryrunsid
+      summary: GET /discovery/runs/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DiscoveryRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /discovery/runs/{id}/candidates:
+    get:
+      tags: [Discovery]
+      summary: Paginated staged candidates and canonical business linkage for a run
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Candidate page}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /discovery/runs/{id}/results:
+    get:
+      tags:
+      - Discovery
+      operationId: getdiscoveryrunsidresults
+      summary: GET /discovery/runs/{id}/results
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DiscoveryResult'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+  /discovery/schedules:
+    get:
+      tags:
+      - Discovery
+      operationId: getdiscoveryschedules
+      summary: GET /discovery/schedules
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DiscoverySchedule'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+                  summary:
+                    type: object
+                    properties:
+                      total: { type: integer }
+                      enabled: { type: integer }
+                      paused: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: state
+        in: query
+        schema: { type: string, enum: [enabled, paused] }
+      - name: sort
+        in: query
+        schema: { type: string, enum: [next, name, last] }
+    post:
+      tags:
+      - Discovery
+      operationId: postdiscoveryschedules
+      summary: POST /discovery/schedules
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleInput'
+  /discovery/schedules/{id}:
+    get:
+      tags:
+      - Discovery
+      operationId: getdiscoveryschedulesid
+      summary: GET /discovery/schedules/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DiscoverySchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+    patch:
+      tags:
+      - Discovery
+      operationId: patchdiscoveryschedulesid
+      summary: PATCH /discovery/schedules/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleInput'
+    delete:
+      tags: [Discovery]
+      operationId: deletediscoveryschedulesid
+      summary: Delete a schedule without run history
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200': { description: Schedule deleted }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /discovery/schedules/{id}/run:
+    post:
+      tags: [Discovery]
+      operationId: postdiscoveryschedulesidrun
+      summary: Queue an enabled schedule immediately
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '202': { description: Run queued }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /discovery/schedules/{id}/enabled:
+    patch:
+      tags:
+      - Discovery
+      operationId: patchdiscoveryschedulesidenabled
+      summary: PATCH /discovery/schedules/{id}/enabled
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnabledInput'
+  /discovery/searches:
+    post:
+      tags:
+      - Discovery
+      operationId: postdiscoverysearches
+      summary: POST /discovery/searches
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscoverySearchInput'
+  /findings/{id}/review:
+    patch:
+      tags:
+      - Findings
+      operationId: patchfindingsidreview
+      summary: PATCH /findings/{id}/review
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditReviewInput'
+  /follow-ups:
+    get:
+      operationId: listFollowUps
+      summary: Paginated follow-ups
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: business_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: owner_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - open
+          - overdue
+          - completed
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: view
+        in: query
+        schema:
+          type: string
+          enum:
+          - list
+          - calendar
+      responses:
+        '200':
+          description: Follow-up page
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FollowUp'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+      - Follow Ups
+      operationId: postfollowups
+      summary: POST /follow-ups
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowUpInput'
+  /follow-ups/{id}:
+    get:
+      tags:
+      - Follow Ups
+      operationId: getfollowupsid
+      summary: GET /follow-ups/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FollowUp'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+    patch:
+      tags:
+      - Follow Ups
+      operationId: patchfollowupsid
+      summary: PATCH /follow-ups/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowUpPatch'
+  /follow-ups/{id}/complete:
+    post:
+      tags:
+      - Follow Ups
+      operationId: postfollowupsidcomplete
+      summary: POST /follow-ups/{id}/complete
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /follow-ups/{id}/reopen:
+    post:
+      tags:
+      - Follow Ups
+      operationId: postfollowupsidreopen
+      summary: POST /follow-ups/{id}/reopen
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check database and Redis readiness
+      responses:
+        '200':
+          description: Required services are available
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    - database
+                    - redis
+                    properties:
+                      status:
+                        type: string
+                        const: ready
+                      database:
+                        type: string
+                        const: connected
+                      redis:
+                        type: string
+                        const: connected
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /integrations/geoapify/status:
+    get:
+      tags:
+      - Integrations
+      operationId: getintegrationsgeoapifystatus
+      summary: GET /integrations/geoapify/status
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/IntegrationStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+  /integrations/pagespeed:
+    get:
+      tags:
+      - Integrations
+      operationId: getintegrationspagespeed
+      summary: Get PageSpeed integration status without returning the API key
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      responses:
+        '200':
+          description: Integration status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags:
+      - Integrations
+      operationId: patchintegrationspagespeed
+      summary: Save or enable PageSpeed integration; API key is write only
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - enabled
+              properties:
+                enabled:
+                  type: boolean
+                api_key:
+                  type: string
+                  writeOnly: true
+      responses:
+        '200':
+          description: Integration status without secret
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /integrations/gemini:
+    get:
+      tags: [Integrations]
+      operationId: getGeminiIntegration
+      summary: Get workspace Gemini model, limits, prices, and key presence without exposing the key
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      responses:
+        '200': {description: Gemini integration status and nonsecret settings}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    patch:
+      tags: [Integrations]
+      operationId: updateGeminiIntegration
+      summary: Save workspace Gemini settings; API key is write only and stored in backend .env
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, model, daily_request_cap, input_price_per_1000, output_price_per_1000]
+              properties:
+                enabled: {type: boolean}
+                api_key: {type: string, writeOnly: true, minLength: 10, maxLength: 256}
+                model: {type: string}
+                daily_request_cap: {type: integer, minimum: 1}
+                input_price_per_1000: {type: number, exclusiveMinimum: 0}
+                output_price_per_1000: {type: number, exclusiveMinimum: 0}
+      responses:
+        '200': {description: Saved nonsecret Gemini settings}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {description: Invalid settings or missing API key}
+  /integrations/prospect-providers:
+    get:
+      tags: [Integrations]
+      operationId: listProspectProviders
+      summary: List Overture, Twilio, BuiltWith, Hunter, and Foursquare readiness without returning secrets
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      responses:
+        '200': {description: Provider readiness and nonsecret limits}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /integrations/prospect-providers/{provider}:
+    parameters:
+    - name: provider
+      in: path
+      required: true
+      schema: {type: string, enum: [twilio, builtwith, hunter]}
+    patch:
+      tags: [Integrations]
+      operationId: updateProspectProvider
+      summary: Save write-only credentials and budget caps for a prospect enrichment provider
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, daily_request_cap, monthly_request_cap, estimated_cost_per_request]
+              properties:
+                enabled: {type: boolean}
+                api_key: {type: string, writeOnly: true}
+                account_sid: {type: string, writeOnly: true}
+                auth_token: {type: string, writeOnly: true}
+                daily_request_cap: {type: integer, minimum: 1}
+                monthly_request_cap: {type: integer, minimum: 1}
+                estimated_cost_per_request: {type: number, exclusiveMinimum: 0}
+      responses:
+        '200': {description: Saved provider status without credentials}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /businesses/{id}/enrichments:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      tags: [Businesses]
+      operationId: listBusinessEnrichments
+      summary: Dated provider checks for a business
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Recent provider checks with normalized results and errors}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /businesses/{id}/enrichments/{provider}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - name: provider
+      in: path
+      required: true
+      schema: {type: string, enum: [twilio, builtwith, hunter]}
+    post:
+      tags: [Businesses]
+      operationId: queueBusinessEnrichment
+      summary: Queue an approved, budget-capped provider check
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      responses:
+        '202': {description: Enrichment queued}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /businesses/{id}/browser-inspections:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      tags: [Businesses]
+      summary: List bounded offline browser inspections for a business
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Paginated inspection history}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Businesses]
+      summary: Queue a manually requested isolated browser inspection of up to four public pages
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [page_limit]
+              properties:
+                page_limit: {type: integer, minimum: 1, maximum: 4}
+      responses:
+        '202': {description: Inspection queued}
+        '409': {description: Browser unavailable, missing website, or existing inspection}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /browser-inspections/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    get:
+      tags: [Businesses]
+      summary: Browser inspection status and bounded page observations
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Inspection detail}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /discovery/ai/readiness:
+    get:
+      tags: [Discovery]
+      summary: Report mandatory AI discovery governance gate status
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Gate status; automated AI discovery remains disabled}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /discovery/ai/runs:
+    post:
+      tags: [Discovery]
+      summary: Fail closed until all AI discovery gates pass
+      security:
+      - cookieAuth: []
+      responses:
+        '409': {description: AI discovery is not ready}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /discovery/storage-approvals:
+    post:
+      tags: [Discovery]
+      summary: Admin approval of provider, source host, current terms, allowed fields, and retention period
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider_key, source_host, license_reference, terms_url, allowed_fields, retention_days, review_note, expires_at]
+              properties:
+                provider_key: {type: string, enum: [geoapify, overture, business-website, operator-licensed]}
+                source_host: {type: string}
+                license_reference: {type: string}
+                terms_url: {type: string, format: uri}
+                allowed_fields:
+                  type: array
+                  items: {type: string}
+                retention_days: {type: integer, minimum: 1, maximum: 3650}
+                review_note: {type: string}
+                expires_at: {type: string, format: date-time}
+      responses:
+        '201': {description: Source storage approval recorded}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /lead-funnel:
+    get:
+      tags: [Discovery]
+      summary: Source cohort funnel including contactability, replies, and booked calls
+      security:
+      - cookieAuth: []
+      parameters:
+      - in: query
+        name: days
+        schema: {type: integer, minimum: 1, maximum: 365}
+      responses:
+        '200': {description: Source funnel}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /lead-reviews:
+    get:
+      tags: [Discovery]
+      summary: Paginated lead qualification reviews
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Review list}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /lead-reviews/{id}:
+    patch:
+      tags: [Discovery]
+      summary: Approve or reject a pending lead with a required note
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Review decision}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {description: Review conflict or stale criteria}
+  /opportunities/{id}/qualification/assess:
+    post:
+      tags: [Discovery]
+      summary: Recompute qualification criteria for an opportunity
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Rule assessment}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /businesses/{id}/contacts/scan:
+    post:
+      tags: [Businesses]
+      summary: Extract unverified public contacts and social links after robots and rate checks
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Contact scan counts}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /businesses/{id}/intent-signals:
+    get:
+      tags: [Businesses]
+      summary: List dated, sourced intent observations for a business
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Intent signals}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Businesses]
+      summary: Record a staff-reviewed hiring, outlet, or registration signal with source and permission reference
+      security:
+      - cookieAuth: []
+      responses:
+        '201': {description: Intent signal recorded}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /businesses/{id}/contacts/{contactId}/verification:
+    patch:
+      tags: [Businesses]
+      summary: Staff verification or observed bounce decision with method and evidence note
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Contact verification state}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /merge-reviews:
+    get:
+      tags:
+      - Merge Reviews
+      operationId: getmergereviews
+      summary: GET /merge-reviews
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+  /merge-reviews/{id}:
+    patch:
+      tags:
+      - Merge Reviews
+      operationId: patchmergereviewsid
+      summary: PATCH /merge-reviews/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeDecisionInput'
+  /notification-preferences:
+    get:
+      operationId: getNotificationPreferences
+      summary: Read own notification preferences
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/NotificationPreferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+    patch:
+      operationId: updateNotificationPreferences
+      summary: Update own notification preferences
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/NotificationPreferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferencesPatch'
+  /notifications:
+    get:
+      operationId: listNotifications
+      summary: List own inbox
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                - unread_count
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+                  unread_count:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      summary: Mark own notification read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+  /opportunities:
+    get:
+      operationId: listOpportunities
+      summary: Paginated service opportunities
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/OpportunityStatus'
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: service
+        in: query
+        schema:
+          type: string
+          enum:
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+      - name: owner_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: business_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - score
+          - created_at
+          - updated_at
+          - status
+      - name: direction
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: Opportunity page
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Opportunity'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+      - Opportunities
+      operationId: postopportunities
+      summary: POST /opportunities
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityInput'
+  /opportunities/{id}:
+    get:
+      tags:
+      - Opportunities
+      operationId: getopportunitiesid
+      summary: GET /opportunities/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Opportunity'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+    patch:
+      tags:
+      - Opportunities
+      operationId: patchopportunitiesid
+      summary: PATCH /opportunities/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityPatch'
+  /opportunities/{id}/interpretations:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Id'}
+    get:
+      tags: [Opportunities]
+      summary: List bounded advisory interpretations for an opportunity
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Interpretation history}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Opportunities]
+      summary: Queue a capped Gemini evidence selection without changing the score
+      security:
+      - cookieAuth: []
+      responses:
+        '202': {description: Interpretation queued}
+        '409': {description: Model unavailable, daily cap reached, or interpretation in progress}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /ai-interpretations/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Id'}
+    get:
+      tags: [Opportunities]
+      summary: Get advisory interpretation, cited evidence provenance, score snapshot and token usage
+      security:
+      - cookieAuth: []
+      responses:
+        '200': {description: Interpretation status and result; complete results include evidence_refs with ID, source URL/provider, observation time/state, and confidence. Rejected or expired evidence invalidates the result.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /opportunities/{id}/rescore:
+    post:
+      tags:
+      - Opportunities
+      operationId: postopportunitiesidrescore
+      summary: POST /opportunities/{id}/rescore
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /opportunities/{id}/review:
+    patch:
+      tags:
+      - Opportunities
+      operationId: patchopportunitiesidreview
+      summary: PATCH /opportunities/{id}/review
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditReviewInput'
+  /outreach-drafts:
+    get:
+      tags:
+      - Outreach Drafts
+      operationId: getoutreachdrafts
+      summary: GET /outreach-drafts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OutreachDraft'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: opportunity_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: approval_status
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - pending
+          - approved
+          - rejected
+    post:
+      tags:
+      - Outreach Drafts
+      operationId: postoutreachdrafts
+      summary: POST /outreach-drafts
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+  /outreach-drafts/{id}:
+    get:
+      tags:
+      - Outreach Drafts
+      operationId: getoutreachdraftsid
+      summary: GET /outreach-drafts/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OutreachDraft'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+    patch:
+      tags:
+      - Outreach Drafts
+      operationId: patchoutreachdraftsid
+      summary: PATCH /outreach-drafts/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftPatch'
+  /outreach-drafts/{id}/approval:
+    patch:
+      tags:
+      - Outreach Drafts
+      operationId: patchoutreachdraftsidapproval
+      summary: PATCH /outreach-drafts/{id}/approval
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalInput'
+  /reports:
+    get:
+      tags:
+      - Reports
+      operationId: getreports
+      summary: GET /reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Audit'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: business_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: service
+        in: query
+        schema:
+          type: string
+          enum:
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - queued
+          - running
+          - complete
+          - partial
+          - failed
+  /reports/{id}:
+    get:
+      tags:
+      - Reports
+      operationId: getreportsid
+      summary: GET /reports/{id}
+      security:
+      - cookieAuth: []
+      responses:
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Audit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+  /sanctum/csrf-cookie:
+    get:
+      operationId: getCsrfCookie
+      summary: Issue the XSRF-TOKEN and session cookies before browser mutations
+      servers:
+      - url: http://localhost:8000
+      security: []
+      responses:
+        '204':
+          description: CSRF cookie issued
+  /score-rules:
+    get:
+      tags:
+      - Score Rules
+      operationId: getscorerules
+      summary: GET /score-rules
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+    post:
+      tags:
+      - Score Rules
+      operationId: postscorerules
+      summary: POST /score-rules
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoreRuleInput'
+  /suppression-records:
+    get:
+      tags:
+      - Suppression Records
+      operationId: getsuppressionrecords
+      summary: GET /suppression-records
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    post:
+      tags:
+      - Suppression Records
+      operationId: postsuppressionrecords
+      summary: POST /suppression-records
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuppressionInput'
+  /usage:
+    get:
+      tags:
+      - Usage
+      operationId: getusage
+      summary: GET /usage
+      parameters:
+      - name: month
+        in: query
+        required: false
+        schema: {type: string, pattern: '^\\d{4}-\\d{2}$'}
+        description: Billing month in workspace time; omit for current month
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UsageSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+  /usage/invoices:
+    post:
+      tags: [Usage]
+      operationId: recordProviderInvoice
+      summary: Record a completed-month provider invoice with source currency and documented INR conversion
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider_key, period_start, invoice_reference, source_currency, source_amount, conversion_to_inr, source_note]
+              properties:
+                provider_key: {type: string, enum: [geoapify, gemini]}
+                period_start: {type: string, format: date, description: First day of completed billing month}
+                invoice_reference: {type: string}
+                source_currency: {type: string, enum: [INR, USD, EUR]}
+                source_amount: {type: number, exclusiveMinimum: 0}
+                conversion_to_inr: {type: number, exclusiveMinimum: 0}
+                source_note: {type: string, description: Invoice source and conversion-rate provenance}
+      responses:
+        '201': {description: Invoice recorded and administrative audit event created}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {description: Invalid invoice input or period}
+  /usage/requests:
+    get:
+      tags:
+      - Usage
+      operationId: getusagerequests
+      summary: GET /usage/requests
+      security:
+      - cookieAuth: []
+      responses:
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProviderRequest'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+  /users:
+    get:
+      operationId: listUsers
+      summary: Search and paginate workspace staff
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: role
+        in: query
+        schema:
+          type: string
+          enum:
+          - admin
+          - staff
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - inactive
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - email
+          - role
+          - status
+          - joined_at
+          - last_login_at
+      - name: direction
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      x-required-role: admin
+    post:
+      operationId: createUser
+      summary: Create a team account
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaffInput'
+      x-required-role: admin
+  /users/{id}:
+    get:
+      operationId: getUser
+      summary: View staff details
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      x-required-role: admin
+    patch:
+      operationId: updateUser
+      summary: Edit staff and optional password
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffInput'
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      x-required-role: admin
+  /users/{id}/activity:
+    get:
+      operationId: listUserActivity
+      summary: Paginated staff activity
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      x-required-role: admin
+  /users/{id}/assignments:
+    get:
+      operationId: getUserAssignments
+      summary: List staff business, opportunity and follow-up assignments
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Assignments
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      x-required-role: admin
+  /users/{id}/status:
+    patch:
+      operationId: changeUserStatus
+      summary: Activate or deactivate staff
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserStatusInput'
+      x-required-role: admin
+  /workspace:
+    get:
+      operationId: getWorkspace
+      summary: Read workspace settings
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Workspace'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      x-required-role: admin
+    patch:
+      operationId: updateWorkspace
+      summary: Update workspace settings
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Workspace'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspacePatch'
+      x-required-role: admin
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: leadova_session
+      description: Laravel session cookie; CSRF required for mutations.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PerPage:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Record not found or inaccessible
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ServiceUnavailable:
+      description: Required service unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Admin permission required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ValidationError:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Current state conflicts with the requested change
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[1-9][0-9]*$
+      description: Unsigned 64-bit database ID serialized as decimal text.
+    UtcDateTime:
+      type: string
+      format: date-time
+      description: ISO 8601 UTC timestamp ending in Z.
+    PageMeta:
+      type: object
+      required:
+      - page
+      - per_page
+      - total
+      - last_page
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        per_page:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+        last_page:
+          type: integer
+          minimum: 0
+    ErrorEnvelope:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+            request_id:
+              type: string
+    Role:
+      type: string
+      enum:
+      - admin
+      - staff
+    User:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - role
+      - status
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile:
+          type:
+          - string
+          - 'null'
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        joined_at:
+          type: string
+          format: date
+        last_login_at:
+          type:
+          - string
+          - 'null'
+    Business:
+      type: object
+      required:
+      - id
+      - name
+      - industry
+      - area
+      - city
+      - website_condition
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        industry:
+          type: string
+        area:
+          type: string
+        city:
+          type: string
+        full_address:
+          type:
+          - string
+          - 'null'
+        pin:
+          type:
+          - string
+          - 'null'
+        website:
+          type:
+          - string
+          - 'null'
+          format: uri
+        website_condition:
+          type: string
+          enum:
+          - needs-review
+          - listed
+          - not-listed
+          - unverified
+        owner_id:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    OpportunityStatus:
+      type: string
+      enum:
+      - new
+      - qualified
+      - contacted
+      - interested
+      - negotiation
+      - converted
+      - lost
+    Opportunity:
+      type: object
+      required:
+      - id
+      - business_id
+      - service
+      - score
+      - confidence
+      - status
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        business_id:
+          $ref: '#/components/schemas/Id'
+        service:
+          type: string
+          enum:
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        confidence:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        status:
+          $ref: '#/components/schemas/OpportunityStatus'
+        owner_id:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    DiscoveryRun:
+      type: object
+      required:
+      - id
+      - search_id
+      - status
+      - result_count
+      - qualified_count
+      - created_at
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        search_id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - partial
+          - complete
+          - failed
+          - budget_blocked
+        result_count:
+          type: integer
+          minimum: 0
+        qualified_count:
+          type: integer
+          minimum: 0
+        error_message:
+          type:
+          - string
+          - 'null'
+        created_at:
+          $ref: '#/components/schemas/UtcDateTime'
+    FollowUp:
+      type: object
+      required:
+      - id
+      - business_id
+      - owner_id
+      - title
+      - due_at
+      - status
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        business_id:
+          $ref: '#/components/schemas/Id'
+        owner_id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        notes:
+          type:
+          - string
+          - 'null'
+        due_at:
+          $ref: '#/components/schemas/UtcDateTime'
+        completed_at:
+          anyOf:
+          - $ref: '#/components/schemas/UtcDateTime'
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - upcoming
+          - overdue
+          - completed
+    LoginInput:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        remember:
+          type: boolean
+    EmailInput:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          format: email
+    ResetPasswordInput:
+      type: object
+      required:
+      - email
+      - token
+      - password
+      - password_confirmation
+      properties:
+        email:
+          type: string
+          format: email
+        token:
+          type: string
+        password:
+          type: string
+          minLength: 12
+        password_confirmation:
+          type: string
+    StaffInput:
+      type: object
+      required:
+      - name
+      - email
+      - role
+      - status
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile:
+          type:
+          - string
+          - 'null'
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        password:
+          type: string
+          minLength: 12
+        password_confirmation:
+          type: string
+    Workspace:
+      type: object
+      required:
+      - id
+      - name
+      - timezone
+      - daily_digest
+      - overdue_alerts
+      - require_outreach_approval
+      - session_minutes
+      - retention_days
+      - monthly_budget
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        timezone:
+          type: string
+        daily_digest:
+          type: boolean
+        overdue_alerts:
+          type: boolean
+        require_outreach_approval:
+          type: boolean
+        session_minutes:
+          type: integer
+        retention_days:
+          type: integer
+        monthly_budget:
+          type: string
+    NotificationPreferences:
+      type: object
+      required:
+      - due_follow_ups
+      - run_results
+      - assignments
+      properties:
+        due_follow_ups:
+          type: boolean
+        run_results:
+          type: boolean
+        assignments:
+          type: boolean
+    Notification:
+      type: object
+      required:
+      - id
+      - type
+      - title
+      - created_at
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type:
+          - string
+          - 'null'
+        target_path:
+          type:
+          - string
+          - 'null'
+        read_at:
+          type:
+          - string
+          - 'null'
+        created_at:
+          $ref: '#/components/schemas/UtcDateTime'
+    CreateStaffInput:
+      type: object
+      required:
+      - name
+      - email
+      - role
+      - status
+      - password
+      - password_confirmation
+      - mobile
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile:
+          type:
+          - string
+          - 'null'
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        password:
+          type: string
+          minLength: 12
+        password_confirmation:
+          type: string
+    WorkspacePatch:
+      type: object
+      properties:
+        name:
+          type: string
+        timezone:
+          type: string
+        daily_digest:
+          type: boolean
+        overdue_alerts:
+          type: boolean
+        require_outreach_approval:
+          type: boolean
+        session_minutes:
+          type: integer
+        retention_days:
+          type: integer
+        monthly_budget:
+          type: string
+    UserStatusInput:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    NotificationPreferencesPatch:
+      type: object
+      properties:
+        due_follow_ups:
+          type: boolean
+        run_results:
+          type: boolean
+        assignments:
+          type: boolean
+    Contact:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        channel:
+          type: string
+          enum:
+          - phone
+          - email
+          - website-form
+        value:
+          type: string
+        verified:
+          type: boolean
+        source_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    DiscoveryProvider:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        available:
+          type: boolean
+        configured:
+          type: boolean
+        status:
+          type: string
+        monthly_request_cap:
+          type:
+          - integer
+          - 'null'
+        monthly_credit_cap:
+          type:
+          - integer
+          - 'null'
+        estimated_cost_per_credit:
+          type: string
+    DiscoverySchedule:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        category:
+          type: string
+        service:
+          type: string
+        frequency:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+        enabled:
+          type: boolean
+        next_run_at:
+          type:
+          - string
+          - 'null'
+        last_run_at:
+          type:
+          - string
+          - 'null'
+        result_limit:
+          type: integer
+    DiscoveryResult:
+      type: object
+      properties:
+        business_id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        industry:
+          type: string
+        area:
+          type: string
+        city:
+          type: string
+        website:
+          type:
+          - string
+          - 'null'
+        is_qualified:
+          type: boolean
+        attribution:
+          type: string
+    Audit:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        business_id:
+          $ref: '#/components/schemas/Id'
+        business_name:
+          type: string
+        service:
+          type: string
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - complete
+          - partial
+          - failed
+        summary:
+          type:
+          - string
+          - 'null'
+        error_code:
+          type:
+          - string
+          - 'null'
+        audited_at:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
+    Finding:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        severity:
+          type: string
+        review_state:
+          type: string
+        recommendation:
+          type:
+          - string
+          - 'null'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+    Evidence:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        summary:
+          type: string
+        state:
+          type: string
+          enum:
+          - observed
+          - not-found-in-check
+          - unable-to-verify
+        confidence:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        observed_at:
+          type: string
+        fresh_until:
+          type:
+          - string
+          - 'null'
+        stale:
+          type: boolean
+        source:
+          type:
+          - string
+          - 'null'
+        source_url:
+          type:
+          - string
+          - 'null'
+    Activity:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        business_id:
+          $ref: '#/components/schemas/Id'
+        business_name:
+          type:
+          - string
+          - 'null'
+        opportunity_id:
+          type:
+          - string
+          - 'null'
+        user_id:
+          type:
+          - string
+          - 'null'
+        kind:
+          type: string
+        summary:
+          type: string
+        created_at:
+          type: string
+    OutreachDraft:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        business_id:
+          $ref: '#/components/schemas/Id'
+        opportunity_id:
+          $ref: '#/components/schemas/Id'
+        channel:
+          type: string
+          enum:
+          - email
+          - whatsapp
+        subject:
+          type:
+          - string
+          - 'null'
+        body:
+          type: string
+        approval_status:
+          type: string
+          enum:
+          - draft
+          - pending
+          - approved
+          - rejected
+        approved_at:
+          type:
+          - string
+          - 'null'
+    AutomationRule:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        trigger_key:
+          type: string
+        action_key:
+          type: string
+        configuration:
+          type: object
+        enabled:
+          type: boolean
+    AutomationExecution:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        rule_id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - success
+          - error
+        attempts:
+          type: integer
+        error_message:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+        completed_at:
+          type:
+          - string
+          - 'null'
+    UsageSummary:
+      type: object
+      properties:
+        window:
+          type: object
+        budget:
+          type: number
+        estimated_spend:
+          type: number
+        actual_spend:
+          type: [number, 'null']
+        actual_spend_unavailable_reason:
+          type: [string, 'null']
+        ai_reserved_tokens:
+          type: integer
+        ai_recorded_tokens:
+          type: integer
+        browser_reserved_pages:
+          type: integer
+        browser_inspected_pages:
+          type: integer
+        ai_estimated_spend:
+          type: number
+        estimated_cost_per_qualified_opportunity:
+          type: [number, 'null']
+        actual_cost_per_qualified_opportunity:
+          type: [number, 'null']
+        remaining_estimate:
+          type: number
+        warning:
+          type: boolean
+        paused_by_budget:
+          type: boolean
+        http_requests:
+          type: integer
+        reserved_requests:
+          type: integer
+        recorded_credits:
+          type: number
+        cost_per_discovery:
+          type:
+          - number
+          - 'null'
+        provider_breakdown:
+          type: array
+          items:
+            type: object
+    ProviderRequest:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        integration_id:
+          $ref: '#/components/schemas/Id'
+        discovery_run_id:
+          type:
+          - string
+          - 'null'
+        request_kind:
+          type: string
+        provider_request_id:
+          type:
+          - string
+          - 'null'
+        http_status:
+          type:
+          - integer
+          - 'null'
+        latency_ms:
+          type:
+          - integer
+          - 'null'
+        credits:
+          type: integer
+        unit_cost:
+          type: string
+        estimated_cost:
+          type: string
+        billing_status:
+          type: string
+        requested_at:
+          type: string
+    AdminAudit:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        actor_user_id:
+          type:
+          - string
+          - 'null'
+        action:
+          type: string
+        entity_type:
+          type: string
+        entity_id:
+          type:
+          - string
+          - 'null'
+        detail:
+          type: object
+        result:
+          type: string
+        created_at:
+          type: string
+    Dashboard:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date
+        timezone:
+          type: string
+        windows:
+          type: object
+        kpis:
+          type: object
+          additionalProperties:
+            type: integer
+        discoveryTrend:
+          type: array
+          items:
+            type: object
+        serviceMix:
+          type: array
+          items:
+            type: object
+        pipeline:
+          type: array
+          items:
+            type: object
+        industries:
+          type: array
+          items:
+            type: object
+        locations:
+          type: array
+          items:
+            type: object
+        recentBusinesses:
+          type: array
+          items:
+            type: object
+        upcomingFollowUps:
+          type: array
+          items:
+            type: object
+    IntegrationStatus:
+      type: object
+      properties:
+        key:
+          type: string
+        configured:
+          type: boolean
+        enabled:
+          type: boolean
+        available:
+          type: boolean
+        last_http_status:
+          type:
+          - integer
+          - 'null'
+        last_checked_at:
+          type:
+          - string
+          - 'null'
+        message:
+          type: string
+    StaffAssignments:
+      type: object
+      properties:
+        businesses:
+          type: array
+          items:
+            type: object
+        opportunities:
+          type: array
+          items:
+            type: object
+        follow_ups:
+          type: array
+          items:
+            type: object
+    DiscoverySearchInput:
+      type: object
+      required:
+      - name
+      - country
+      - state
+      - city
+      - category
+      - service
+      - result_limit
+      properties:
+        name:
+          type: string
+        country:
+          type: string
+          const: India
+        state:
+          type: string
+          const: Tamil Nadu
+        city:
+          type: string
+          const: Chennai
+        area:
+          type:
+          - string
+          - 'null'
+        pin:
+          type:
+          - string
+          - 'null'
+        category:
+          type: string
+          enum:
+          - Bakery
+          - Cafe
+          - Restaurant
+          - Hotel
+          - Retail
+          - Supermarket
+          - Pharmacy
+          - Clinic
+          - Dentist
+          - Salon
+          - Gym
+          - School
+          - Real Estate
+          - Auto Repair
+        keywords:
+          type:
+          - string
+          - 'null'
+        service:
+          type: string
+          enum:
+          - any
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+        result_limit:
+          type: integer
+          minimum: 1
+          maximum: 200
+    ScheduleInput:
+      allOf:
+      - $ref: '#/components/schemas/DiscoverySearchInput'
+      - type: object
+        required:
+        - frequency
+        properties:
+          frequency:
+            type: string
+            enum:
+            - daily
+            - weekly
+            - monthly
+          next_run_at:
+            type: string
+            format: date-time
+          enabled:
+            type: boolean
+    BusinessInput:
+      type: object
+      required:
+      - name
+      - industry
+      - area
+      - city
+      properties:
+        name:
+          type: string
+        industry:
+          type: string
+        area:
+          type: string
+        city:
+          type: string
+        full_address:
+          type:
+          - string
+          - 'null'
+          maxLength: 2048
+        state:
+          type: string
+        country:
+          type: string
+        pin:
+          type:
+          - string
+          - 'null'
+        website:
+          type:
+          - string
+          - 'null'
+        owner_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    ContactInput:
+      type: object
+      required:
+      - channel
+      - value
+      properties:
+        channel:
+          type: string
+          enum:
+          - phone
+          - email
+          - website-form
+        value:
+          type: string
+        verified:
+          type: boolean
+        source_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    OpportunityInput:
+      type: object
+      required:
+      - business_id
+      - service
+      properties:
+        business_id:
+          $ref: '#/components/schemas/Id'
+        service:
+          type: string
+          enum:
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+        owner_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    OpportunityPatch:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/OpportunityStatus'
+        owner_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+    FollowUpInput:
+      type: object
+      required:
+      - business_id
+      - owner_id
+      - title
+      - due_at
+      properties:
+        business_id:
+          $ref: '#/components/schemas/Id'
+        opportunity_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        owner_id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        notes:
+          type:
+          - string
+          - 'null'
+        due_at:
+          type: string
+          format: date-time
+    FollowUpPatch:
+      type: object
+      properties:
+        opportunity_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        owner_id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        notes:
+          type:
+          - string
+          - 'null'
+        due_at:
+          type: string
+          format: date-time
+    ActivityInput:
+      type: object
+      required:
+      - business_id
+      - kind
+      - summary
+      properties:
+        business_id:
+          $ref: '#/components/schemas/Id'
+        opportunity_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        kind:
+          type: string
+          enum:
+          - note
+          - call
+          - email
+        summary:
+          type: string
+    DraftInput:
+      type: object
+      required:
+      - opportunity_id
+      - channel
+      - body
+      properties:
+        opportunity_id:
+          $ref: '#/components/schemas/Id'
+        channel:
+          type: string
+          enum:
+          - email
+          - whatsapp
+        language:
+          type: string
+          enum:
+          - english
+          - tamil
+        subject:
+          type:
+          - string
+          - 'null'
+        body:
+          type: string
+    DraftPatch:
+      type: object
+      properties:
+        subject:
+          type:
+          - string
+          - 'null'
+        body:
+          type: string
+        language:
+          type: string
+          enum:
+          - english
+          - tamil
+    ApprovalInput:
+      type: object
+      required:
+      - approval_status
+      properties:
+        approval_status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+    ReviewInput:
+      type: object
+      required:
+      - review_state
+      properties:
+        review_state:
+          type: string
+          enum:
+          - confirmed
+          - rejected
+        review_note:
+          type:
+          - string
+          - 'null'
+    AutomationRuleInput:
+      type: object
+      required:
+      - name
+      - trigger_key
+      - action_key
+      properties:
+        name:
+          type: string
+        trigger_key:
+          type: string
+          enum:
+          - discovery_run_complete
+          - discovery_run_failed
+          - follow_up_overdue
+          - opportunity_assigned
+        action_key:
+          type: string
+          const: notify_admins
+        configuration:
+          type: object
+          properties:
+            service:
+              type: string
+        enabled:
+          type: boolean
+    GeoapifySettingsInput:
+      type: object
+      required:
+      - enabled
+      - monthly_request_cap
+      - monthly_credit_cap
+      - estimated_cost_per_credit
+      properties:
+        api_key:
+          type: string
+          minLength: 10
+          maxLength: 256
+          pattern: '^[A-Za-z0-9_-]+$'
+          description: Optional replacement key written to the backend .env; never returned in responses.
+        enabled:
+          type: boolean
+        monthly_request_cap:
+          type: integer
+          minimum: 1
+        monthly_credit_cap:
+          type: integer
+          minimum: 1
+        estimated_cost_per_credit:
+          type: number
+          exclusiveMinimum: 0
+    EnabledInput:
+      type: object
+      required:
+      - enabled
+      properties:
+        enabled:
+          type: boolean
+    AuditInput:
+      type: object
+      required:
+      - service
+      properties:
+        service:
+          type: string
+          enum:
+          - website
+          - seo
+          - business-profile
+          - google-ads
+          - meta-ads
+    BusinessImportInput:
+      type: object
+      required:
+      - provider
+      - external_id
+      - retrieved_at
+      - name
+      - industry
+      - area
+      - city
+      properties:
+        provider:
+          type: string
+        external_id:
+          type: string
+        source_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        retrieved_at:
+          type: string
+          format: date-time
+        retention_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        license_reference:
+          type:
+          - string
+          - 'null'
+        name:
+          type: string
+        industry:
+          type: string
+        area:
+          type: string
+        city:
+          type: string
+        website:
+          type:
+          - string
+          - 'null'
+          format: uri
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactInput'
+    MergeDecisionInput:
+      type: object
+      required:
+      - decision
+      properties:
+        decision:
+          type: string
+          enum:
+          - separate
+          - merged
+    SuppressionInput:
+      type: object
+      required:
+      - channel
+      - value
+      - reason
+      properties:
+        business_id:
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        channel:
+          type: string
+          enum:
+          - email
+          - whatsapp
+        value:
+          type: string
+        reason:
+          type: string
+    ScoreRuleInput:
+      type: object
+      required:
+      - weights
+      properties:
+        weights:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+            maximum: 100
+    AuditReviewInput:
+      type: object
+      required:
+      - review_state
+      properties:
+        review_state:
+          type: string
+          enum:
+          - confirmed
+          - rejected
+        review_note:
+          type:
+          - string
+          - 'null'

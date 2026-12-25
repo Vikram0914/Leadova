@@ -1,0 +1,41 @@
+"use client";
+
+import Link from "next/link";
+import { Building2, CalendarClock, Search, Target } from "lucide-react";
+import { AnimatedNumber } from "@/components/motion/animated-number";
+import { State, dateTime, title, useRecord } from "./shared";
+
+type Count = { name: string; value: number };
+type Dashboard = { timezone: string; asOf: string; kpis: { businesses: number; opportunities: number; qualified: number; openFollowUps: number; overdueFollowUps: number; discoveryResults: number }; discoveryTrend: { date: string; label: string; runs: number; results: number }[]; serviceMix: Count[]; pipeline: Count[]; industries: Count[]; locations: Count[]; recentBusinesses: { id: string; name: string; industry: string; area: string; opportunityCount: number }[]; upcomingFollowUps: { id: string; businessName: string; title: string; dueAt: string; timing: string }[] };
+const colors = ["#0f3234", "#23696c", "#5fa79b", "#9fd0c4", "#c3ebdc", "#f0b44c", "#91a7a1"];
+function Head({ name, sub, href, action }: { name: string; sub: string; href: string; action: string }) { return <div className="prototype-card-head"><div><h2>{name}</h2><p>{sub}</p></div><Link className="prototype-link" href={href}>{action}</Link></div>; }
+
+export function LiveDashboard() {
+  const query = useRecord<Dashboard>("dashboard", "/dashboard");
+  if (!query.data) return <State loading={query.isPending} error={query.error} retry={() => void query.refetch()} />;
+  const d = query.data;
+  const metrics = [
+    { name: "Businesses", value: d.kpis.businesses, hint: "Unique records", href: "/businesses", icon: Building2 },
+    { name: "Opportunities", value: d.kpis.opportunities, hint: `${d.kpis.qualified} qualified for review`, href: "/opportunities", icon: Target },
+    { name: "Discovery results", value: d.kpis.discoveryResults, hint: "Across recent runs", href: "/discovery/history", icon: Search },
+    { name: "Open follow-ups", value: d.kpis.openFollowUps, hint: d.kpis.overdueFollowUps ? `${d.kpis.overdueFollowUps} overdue` : "None overdue", href: "/follow-ups", icon: CalendarClock },
+  ];
+  const serviceTotal = d.serviceMix.reduce((n, x) => n + x.value, 0);
+  const pipelineTotal = d.pipeline.reduce((n, x) => n + x.value, 0);
+  const trendTotal = d.discoveryTrend.reduce((n, x) => n + x.results, 0);
+  const trendMax = Math.max(1, ...d.discoveryTrend.map((x) => x.results));
+  const donutSegments = d.serviceMix.map((x, i) => ({ ...x, color: colors[i % colors.length], offset: d.serviceMix.slice(0, i).reduce((sum, row) => sum + (serviceTotal ? row.value / serviceTotal * 352 : 0), 0), length: serviceTotal ? x.value / serviceTotal * 352 : 0 }));
+  return <div className="prototype-dashboard">
+    <section className="prototype-card prototype-today"><p className="prototype-date">{new Date(d.asOf).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p><h1>{d.kpis.overdueFollowUps ? `${d.kpis.overdueFollowUps} follow-up${d.kpis.overdueFollowUps === 1 ? " is" : "s are"} overdue` : d.kpis.openFollowUps ? `Nothing overdue, ${d.kpis.openFollowUps} still open` : "You’re all caught up"}</h1><div className="prototype-followups">{d.upcomingFollowUps.length ? d.upcomingFollowUps.slice(0, 3).map((f) => <Link className="prototype-followup" href={`/follow-ups/${f.id}`} key={f.id}><span className="prototype-followup-copy"><b>{f.title}</b><small>{f.businessName} · {dateTime(f.dueAt)}</small></span><span className={`prototype-tag ${f.timing}`}>{title(f.timing)}</span></Link>) : <p className="prototype-empty-dark">No follow-ups scheduled.</p>}</div><Link className="prototype-cta" href="/discovery"><Search size={17} />Discover leads</Link></section>
+    <section className="prototype-kpis" aria-label="Key numbers">{metrics.map(({ name, value, hint, href, icon: Icon }) => <Link className="prototype-card prototype-metric" href={href} key={name}><span className={`prototype-metric-icon ${name === "Open follow-ups" && d.kpis.overdueFollowUps ? "warn" : ""}`}><Icon size={19} /></span><span><strong><AnimatedNumber value={value} /></strong><span className="prototype-metric-label">{name}</span><small>{hint}</small></span></Link>)}</section>
+    <section className="prototype-card prototype-activity"><Head name="Discovery activity" sub="Results returned, last seven days" href="/discovery/history" action="Run history" /><div className="prototype-big"><AnimatedNumber value={trendTotal} /><small>results returned</small></div><div className="prototype-chart" role="img" aria-label={d.discoveryTrend.map((x) => `${x.label}: ${x.results}`).join(", ")}>{d.discoveryTrend.slice(-7).map((x) => <div className={`prototype-chart-col ${x.results === trendMax ? "peak" : ""}`} key={x.date}><span className="prototype-chart-value">{x.results}</span><span className="prototype-chart-bar" style={{ height: `${Math.max(3, x.results / trendMax * 100)}%` }} /><span className="prototype-chart-label">{x.label}</span></div>)}</div><p className="prototype-fine">Results can overlap across runs. The directory counts unique businesses.</p></section>
+    <section className="prototype-card prototype-service"><Head name="Opportunities by service" sub="A business can need more than one" href="/opportunities" action="View all" /><div className="prototype-donut-wrap"><div className="prototype-donut"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true" style={{ transform: "rotate(-90deg)" }}><circle cx="75" cy="75" r="56" fill="none" stroke="#e3f2ec" strokeWidth="16" />{donutSegments.map((x) => <circle key={x.name} cx="75" cy="75" r="56" fill="none" stroke={x.color} strokeWidth="16" strokeDasharray={`${x.length} ${352 - x.length}`} strokeDashoffset={-x.offset} />)}</svg><div className="prototype-donut-center"><strong><AnimatedNumber value={serviceTotal} /></strong><small>opportunities</small></div></div><div className="prototype-legend">{d.serviceMix.length ? d.serviceMix.map((x, i) => <div key={x.name}><i style={{ background: colors[i % colors.length] }} />{title(x.name)}<b>{x.value}</b></div>) : <p>No opportunities yet.</p>}</div></div></section>
+    <section className="prototype-card prototype-pipeline"><Head name="Pipeline" sub={`${pipelineTotal} opportunities by current stage`} href="/crm" action="Open CRM" /><div className="prototype-segments">{d.pipeline.map((x, i) => <span key={x.name} style={{ flex: Math.max(x.value, .25), background: colors[i % colors.length] }} title={`${title(x.name)}: ${x.value}`} />)}</div><div className="prototype-stage-labels">{d.pipeline.map((x) => <div key={x.name} style={{ flex: Math.max(x.value, .25) }}><strong>{x.value}</strong>{title(x.name)}</div>)}</div>{!d.pipeline.length && <p className="prototype-fine">No opportunities yet.</p>}</section>
+    <section className="prototype-card prototype-industries"><Head name="Industries" sub="Unique businesses" href="/businesses" action="Directory" /><div className="prototype-chips">{d.industries.map((x, i) => <Link className={`prototype-chip ${i === 0 ? "hot" : ""}`} key={x.name} href={`/businesses?q=${encodeURIComponent(x.name)}`}>{title(x.name)} <b>{x.value}</b></Link>)}{!d.industries.length && <p>No businesses yet.</p>}</div></section>
+    <section className="prototype-card prototype-locations"><Head name="Chennai locations" sub="Unique businesses by area" href="/businesses" action="Directory" /><div className="prototype-heat">{d.locations.slice(0, 6).map((x, i) => <Link className={i < 2 ? "strong" : ""} href={`/businesses?q=${encodeURIComponent(x.name)}`} key={x.name}>{title(x.name)}<b>{x.value}</b></Link>)}{!d.locations.length && <p>No locations yet.</p>}</div></section>
+    <section className="prototype-card prototype-recent"><Head name="Recently updated" sub="Businesses" href="/businesses" action="All" /><div className="prototype-recent-list">{d.recentBusinesses.slice(0, 5).map((x) => <Link href={`/businesses/${x.id}`} key={x.id}><span className="prototype-initial">{x.name.split(" ").slice(0, 2).map((word) => word[0]).join("")}</span><span className="prototype-recent-copy"><b>{x.name}</b><small>{x.industry} · {x.area}</small></span><time>{x.opportunityCount} opp.</time></Link>)}{!d.recentBusinesses.length && <p>No businesses yet.</p>}</div></section>
+  </div>;
+}
+
+
+

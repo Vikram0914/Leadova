@@ -1,0 +1,4 @@
+node_modules
+test
+seccomp_profile.json
+README.md

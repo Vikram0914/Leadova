@@ -1,0 +1,13 @@
+{
+  "name": "leadova-browser-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "inspect": "node inspect.mjs",
+    "test": "node --test",
+    "test:isolation": "node scripts/isolation-smoke.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
