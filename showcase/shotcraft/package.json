@@ -1,0 +1,18 @@
+{
+  "name": "leadova-shotcraft-promo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts LeadovaPromo",
+    "render": "remotion render src/index.ts LeadovaPromo out/leadova-promo.mp4",
+    "render:silent": "remotion render src/index.ts LeadovaPromo out/leadova-promo-silent.mp4 --props=props-silent.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {"@types/react":"19.2.17","typescript":"6.0.3"}
+}

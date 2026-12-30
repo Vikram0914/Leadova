@@ -1,0 +1,8 @@
+/node_modules/
+/build/
+/out/
+/public/textures/
+/public/score.wav
+
+/audio-source/
+/public/score-v4.wav

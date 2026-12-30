@@ -22,6 +22,12 @@ final class GeoapifyProvider implements DiscoverySearchProvider
 
     public function configured(?int $workspace = null): bool { return filled($this->key($workspace)); }
 
+    public static function endpoint(string $path): string
+    {
+        $base = app()->environment('testing') ? config('services.geoapify.test_base_url') : null;
+        return rtrim($base ?: 'https://api.geoapify.com', '/').$path;
+    }
+
     public function key(?int $workspace = null): ?string
     {
         return app()->environment('testing')
@@ -35,7 +41,7 @@ final class GeoapifyProvider implements DiscoverySearchProvider
         if (! $key) throw new DiscoveryProviderException('PROVIDER_NOT_CONFIGURED', 'Geoapify API key is not configured.', false);
         $query = implode(', ', array_unique(array_filter([$search->pin ?: $search->area ?: $search->city, $search->city, $search->state, 'India'])));
         $started = microtime(true);
-        $geo = Http::timeout(15)->get('https://api.geoapify.com/v1/geocode/search', ['text' => $query, 'format' => 'json', 'filter' => 'countrycode:in', 'limit' => 5, 'apiKey' => $key]);
+        $geo = Http::timeout(15)->get(self::endpoint('/v1/geocode/search'), ['text' => $query, 'format' => 'json', 'filter' => 'countrycode:in', 'limit' => 5, 'apiKey' => $key]);
         if ($record) $record('geocode', $geo, (int) round((microtime(true) - $started) * 1000));
         $this->assertResponse($geo);
         $place = $this->matchingPlace((array) $geo->json('results'), $search);
@@ -44,7 +50,7 @@ final class GeoapifyProvider implements DiscoverySearchProvider
         }
         $limit = self::scanLimit((int) $search->result_limit);
         $started = microtime(true);
-        $places = Http::timeout(25)->get('https://api.geoapify.com/v2/places', ['categories' => self::CATEGORIES[$search->category], 'filter' => 'place:'.$place['place_id'], 'limit' => $limit, 'offset' => max(0, (int) ($search->provider_offset ?? 0)), 'apiKey' => $key]);
+        $places = Http::timeout(25)->get(self::endpoint('/v2/places'), ['categories' => self::CATEGORIES[$search->category], 'filter' => 'place:'.$place['place_id'], 'limit' => $limit, 'offset' => max(0, (int) ($search->provider_offset ?? 0)), 'apiKey' => $key]);
         if ($record) $record('places', $places, (int) round((microtime(true) - $started) * 1000));
         $this->assertResponse($places);
         $features = $places->json('features');

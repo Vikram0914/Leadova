@@ -4434,10 +4434,12 @@ components:
           const: India
         state:
           type: string
-          const: Tamil Nadu
+          minLength: 1
+          maxLength: 120
         city:
           type: string
-          const: Chennai
+          minLength: 1
+          maxLength: 120
         area:
           type:
           - string
@@ -4449,6 +4451,7 @@ components:
         category:
           type: string
           enum:
+          - All businesses
           - Bakery
           - Cafe
           - Restaurant

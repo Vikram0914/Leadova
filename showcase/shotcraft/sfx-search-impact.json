@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "soft impact",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:872227",
+      "title": "Soft Impact - Pillow Hit",
+      "author": "KoimeMatsuchiya",
+      "duration_seconds": 0.396146,
+      "preview_url": "https://cdn.freesound.org/previews/872/872227_19256798-hq.mp3",
+      "downloads": 422,
+      "page_url": "https://freesound.org/people/KoimeMatsuchiya/sounds/872227/",
+      "license_label": "Creative Commons 0",
+      "description": "A soft impact sound created by hitting a pillow. Recorded as a practical Foley sound effect. If you use this sound in your project, I&#x27;d be happy to hear about it! :)",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:841274",
+      "title": "soft_impact3",
+      "author": "peoplearehappy",
+      "duration_seconds": 0.346168,
+      "preview_url": "https://cdn.freesound.org/previews/841/841274_18294953-hq.mp3",
+      "downloads": 645,
+      "page_url": "https://freesound.org/people/peoplearehappy/sounds/841274/",
+      "license_label": "Creative Commons 0",
+      "description": "soft impact recorded by me, can be used as a punch sound and other. free to use",
+      "rating": 4.9,
+      "rating_count": 17
+    },
+    {
+      "id": "fs:656066",
+      "title": "Soft explosion puff",
+      "author": "ihitokage",
+      "duration_seconds": 2.91628,
+      "preview_url": "https://cdn.freesound.org/previews/656/656066_1675920-hq.mp3",
+      "downloads": 878,
+      "page_url": "https://freesound.org/people/ihitokage/sounds/656066/",
+      "license_label": "Creative Commons 0",
+      "description": "Very soft impact",
+      "rating": 4.2,
+      "rating_count": 19
+    },
+    {
+      "id": "fs:653910",
+      "title": "soft-hit.wav",
+      "author": "Krokulator",
+      "duration_seconds": 0.258322,
+      "preview_url": "https://cdn.freesound.org/previews/653/653910_13579627-hq.mp3",
+      "downloads": 603,
+      "page_url": "https://freesound.org/people/Krokulator/sounds/653910/",
+      "license_label": "Creative Commons 0",
+      "description": "A soft hit sound.",
+      "rating": 4.9,
+      "rating_count": 11
+    },
+    {
+      "id": "fs:334428",
+      "title": "SoftHit1_uni.wav",
+      "author": "Markozz",
+      "duration_seconds": 2.95184,
+      "preview_url": "https://cdn.freesound.org/previews/334/334428_2972303-hq.mp3",
+      "downloads": 906,
+      "page_url": "https://freesound.org/people/Markozz/sounds/334428/",
+      "license_label": "Creative Commons 0",
+      "description": "Soft hit recorded with a Tascam DR100.",
+      "rating": 4.9,
+      "rating_count": 8
+    },
+    {
+      "id": "fs:336495",
+      "title": "LowHit_01.wav",
+      "author": "Faulkin",
+      "duration_seconds": 0.163129,
+      "preview_url": "https://cdn.freesound.org/previews/336/336495_5866833-hq.mp3",
+      "downloads": 1648,
+      "page_url": "https://freesound.org/people/Faulkin/sounds/336495/",
+      "license_label": "Creative Commons 0",
+      "description": "A short muffled thud.",
+      "rating": 4.3,
+      "rating_count": 18
+    }
+  ]
+}

@@ -37,6 +37,7 @@ return [
 
     'geoapify' => [
         'key' => env('GEOAPIFY_API_KEY'),
+        'test_base_url' => env('LEADOVA_TEST_GEOAPIFY_BASE_URL'),
     ],
 
     'gemini' => [

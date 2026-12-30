@@ -16,7 +16,7 @@ final class DiscoveryLocationLookup
         if (! $key) throw new RuntimeException('Configure Geoapify in Settings to use area suggestions.');
         $cacheKey = 'discovery:india:areas:'.hash('sha256', mb_strtolower(implode('|', [$query, $state, $city])));
         return Cache::remember($cacheKey, now()->addHour(), function () use ($query, $state, $city, $key) {
-            $response = Http::timeout(10)->get('https://api.geoapify.com/v1/geocode/autocomplete', [
+            $response = Http::timeout(10)->get(GeoapifyProvider::endpoint('/v1/geocode/autocomplete'), [
                 'text' => implode(', ', [$query, $city, $state, 'India']), 'filter' => 'countrycode:in', 'format' => 'json', 'limit' => 10, 'apiKey' => $key,
             ]);
             if (! $response->successful()) throw new RuntimeException('Area service returned HTTP '.$response->status().'. Try again shortly.');
@@ -44,7 +44,7 @@ final class DiscoveryLocationLookup
         $cacheKey = 'discovery:india:cities:'.hash('sha256', mb_strtolower($query.'|'.$state));
         return Cache::remember($cacheKey, now()->addHour(), function () use ($query, $state, $key) {
             $text = implode(', ', array_filter([$query, $state, 'India']));
-            $response = Http::timeout(10)->get('https://api.geoapify.com/v1/geocode/autocomplete', [
+            $response = Http::timeout(10)->get(GeoapifyProvider::endpoint('/v1/geocode/autocomplete'), [
                 'text' => $text, 'type' => 'city', 'filter' => 'countrycode:in', 'format' => 'json', 'limit' => 10, 'apiKey' => $key,
             ]);
             if (! $response->successful()) throw new RuntimeException('City service returned HTTP '.$response->status().'. Try again shortly.');
@@ -68,7 +68,7 @@ final class DiscoveryLocationLookup
         $cacheKey = 'discovery:india:pins:'.hash('sha256', mb_strtolower(implode('|', [$query, $state, $city])));
         return Cache::remember($cacheKey, now()->addHour(), function () use ($query, $state, $city, $key) {
             $text = implode(', ', array_filter([$query, $city, $state, 'India']));
-            $response = Http::timeout(10)->get('https://api.geoapify.com/v1/geocode/autocomplete', [
+            $response = Http::timeout(10)->get(GeoapifyProvider::endpoint('/v1/geocode/autocomplete'), [
                 'text' => $text, 'type' => 'postcode', 'filter' => 'countrycode:in', 'format' => 'json', 'limit' => 10, 'apiKey' => $key,
             ]);
             if (! $response->successful()) throw new RuntimeException('PIN service returned HTTP '.$response->status().'. Try again shortly.');
@@ -106,7 +106,7 @@ final class DiscoveryLocationLookup
             $text = implode(', ', array_filter([$query, $type === 'area' ? $city : null, $type !== 'state' ? $state : null, 'India']));
             $params = ['text' => $text, 'filter' => 'countrycode:in', 'format' => 'json', 'limit' => 10, 'apiKey' => $key];
             if ($type !== 'area') $params['type'] = $type;
-            $response = Http::timeout(10)->get('https://api.geoapify.com/v1/geocode/autocomplete', $params);
+            $response = Http::timeout(10)->get(GeoapifyProvider::endpoint('/v1/geocode/autocomplete'), $params);
             if (! $response->successful()) throw new RuntimeException('Location service returned HTTP '.$response->status().'. Try again shortly.');
 
             $names = [];

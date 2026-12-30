@@ -2345,14 +2345,12 @@ export interface components {
             name: string;
             /** @constant */
             country: "India";
-            /** @constant */
-            state: "Tamil Nadu";
-            /** @constant */
-            city: "Chennai";
+            state: string;
+            city: string;
             area?: string | null;
             pin?: string | null;
             /** @enum {string} */
-            category: "Bakery" | "Cafe" | "Restaurant" | "Hotel" | "Retail" | "Supermarket" | "Pharmacy" | "Clinic" | "Dentist" | "Salon" | "Gym" | "School" | "Real Estate" | "Auto Repair";
+            category: "All businesses" | "Bakery" | "Cafe" | "Restaurant" | "Hotel" | "Retail" | "Supermarket" | "Pharmacy" | "Clinic" | "Dentist" | "Salon" | "Gym" | "School" | "Real Estate" | "Auto Repair";
             keywords?: string | null;
             /** @enum {string} */
             service: "any" | "website" | "seo" | "business-profile" | "google-ads" | "meta-ads";

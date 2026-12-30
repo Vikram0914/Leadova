@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('../browser-worker/node_modules/playwright');
+const browser = await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const page = await browser.newPage({viewport:{width:1920,height:1080}});
+await page.goto('http://localhost:3000/login');
+await page.getByRole('button',{name:/sign in/i}).waitFor({timeout:20000});
+await page.addStyleTag({content:'nextjs-portal { display: none !important; }'});
+await page.screenshot({path:'showcase/recordings/01-login.png'});
+await browser.close();

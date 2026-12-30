@@ -1,0 +1,68 @@
+[
+  {
+    "beat": 12,
+    "cut_seconds": 6.0667,
+    "nearest_kick_seconds": 6.14,
+    "offset_frames": 2.2
+  },
+  {
+    "beat": 20,
+    "cut_seconds": 10.0667,
+    "nearest_kick_seconds": 10.02,
+    "offset_frames": -1.4
+  },
+  {
+    "beat": 34,
+    "cut_seconds": 17.0667,
+    "nearest_kick_seconds": 17.09,
+    "offset_frames": 0.7
+  },
+  {
+    "beat": 46,
+    "cut_seconds": 23.0667,
+    "nearest_kick_seconds": 23.08,
+    "offset_frames": 0.4
+  },
+  {
+    "beat": 54,
+    "cut_seconds": 27.0667,
+    "nearest_kick_seconds": 27.09,
+    "offset_frames": 0.7
+  },
+  {
+    "beat": 62,
+    "cut_seconds": 31.0667,
+    "nearest_kick_seconds": 31.01,
+    "offset_frames": -1.7
+  },
+  {
+    "beat": 72,
+    "cut_seconds": 36.0667,
+    "nearest_kick_seconds": 36.04,
+    "offset_frames": -0.8
+  },
+  {
+    "beat": 80,
+    "cut_seconds": 40.0667,
+    "nearest_kick_seconds": 40.04,
+    "offset_frames": -0.8
+  },
+  {
+    "beat": 90,
+    "cut_seconds": 45.0667,
+    "nearest_kick_seconds": 45.03,
+    "offset_frames": -1.1
+  },
+  {
+    "beat": 100,
+    "cut_seconds": 50.0667,
+    "nearest_kick_seconds": 50.14,
+    "offset_frames": 2.2
+  },
+  {
+    "beat": 112,
+    "cut_seconds": 56.0667,
+    "nearest_kick_seconds": 56.03,
+    "offset_frames": -1.1
+  }
+]
